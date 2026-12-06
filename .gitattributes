@@ -1,0 +1,10 @@
+# 统一用 LF，避免不同系统间换行符差异导致 Pages 上的 JS 出现诡异的解析问题
+* text=auto eol=lf
+
+# 二进制资源不做任何换行符/文本转换
+*.wasm binary
+*.task binary
+*.woff2 binary
+*.jpg binary
+*.jpeg binary
+*.png binary

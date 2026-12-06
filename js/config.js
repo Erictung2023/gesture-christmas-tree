@@ -53,10 +53,11 @@ export const CONFIG = {
         manifest: './images/manifest.json',
 
         // 没有任何本地照片时的兜底示例图（来自 Unsplash）
+        // 演示图已本地化：Unsplash 图床在国内基本打不开，外链会全部加载失败
         fallbackImages: [
-            'https://images.unsplash.com/photo-1543589077-47d81606c1bf?q=80&w=600',
-            'https://images.unsplash.com/photo-1576919228236-a097c32a5cd4?q=80&w=600',
-            'https://images.unsplash.com/photo-1512389142860-9c449e58a543?q=80&w=600',
+            './vendor/demo/demo-1.jpg',
+            './vendor/demo/demo-2.jpg',
+            './vendor/demo/demo-3.jpg',
         ],
     },
 

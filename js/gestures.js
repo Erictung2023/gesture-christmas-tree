@@ -10,9 +10,10 @@ import { CONFIG, STATE } from './config.js';
 import { particleSystem } from './particle.js';
 import { setStatus, setDebug } from './ui.js';
 
-const WASM_PATH = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/wasm';
-const MODEL_PATH =
-    'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+// 全部走同源本地资源：国内网络下不依赖 jsdelivr / storage.googleapis.com。
+// 用 import.meta.url 解析，站点部署在子路径（如 GitHub Pages 的 /仓库名/）时也不会错位。
+const WASM_PATH = new URL('../vendor/mediapipe/wasm', import.meta.url).href;
+const MODEL_PATH = new URL('../vendor/mediapipe/hand_landmarker.task', import.meta.url).href;
 
 const MODE_LABEL = {
     TREE: '握拳 · 聚成树',

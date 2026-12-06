@@ -2,7 +2,7 @@
 #
 # 启用方法：仓库 Settings → Pages → Build and deployment → Source 选 "GitHub Actions"。
 # 之后每次推到 main 都会自动部署到
-# https://timo8848.github.io/gesture-Christmas_tree-3d_with_photo/
+# https://erictung2023.github.io/gesture-christmas-tree/
 name: Deploy to GitHub Pages
 
 on:
@@ -33,7 +33,17 @@ jobs:
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          # 显式列出要发布的目录：'.' 会把 checkout 出来的 .git 也一起打包，
+          # 徒增产物体积。vendor/ 是本地化后的依赖（three / mediapipe / wasm /
+          # 手势模型 / 字体），必须一起发布，否则渲染和手势识别都会失效。
+          path: |
+            index.html
+            .nojekyll
+            css
+            js
+            assets
+            images
+            vendor
 
       - id: deployment
         uses: actions/deploy-pages@v4
