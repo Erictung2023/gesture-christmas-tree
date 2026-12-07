@@ -66,6 +66,9 @@ export const CONFIG = {
         openExtensionRatio: 1.7,   // 高于此值判定为张开
         pinchRatio: 0.35,          // 低于此值判定为捏合
         minHandSize: 0.02,         // 手太小（太远）时忽略，避免抖动
+
+        // 摄像头朝向：null = 系统默认（桌面端），'user' = 前置（移动端）
+        facingMode: null,
     },
 };
 

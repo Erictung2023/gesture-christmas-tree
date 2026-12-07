@@ -23,6 +23,9 @@ export let mainGroup;
 
 export const clock = new THREE.Clock();
 
+/** 当前取景是不是为竖屏拉远过的（横屏转回来时要复位）。 */
+let fittedForPortrait = false;
+
 export function initScene() {
     const container = document.getElementById('canvas-container');
 
@@ -49,6 +52,52 @@ export function initScene() {
     setupPostProcessing();
 
     window.addEventListener('resize', onResize);
+}
+
+/**
+ * 按当前画幅重新取景。
+ *
+ * 竖屏（手机）时画面比横屏窄得多，如果还用横屏的距离，树的两侧会被裁掉。
+ * 相机 fov 是垂直方向的，垂直视野不会随画幅变，但水平视野会 —— 所以竖屏时
+ * 真正卡住的是「宽度装得下」这件事，相机必须往后退。
+ *
+ * 横屏保持原来的距离不变：桌面版的构图是调好的，而且用户可能已经自己缩放过，
+ * 每次 resize 都把相机拉回原位会把手感毁掉。唯一例外是刚从竖屏转回来 ——
+ * 那时相机还停在竖屏拉远的位置，必须复位。
+ */
+export function fitCamera() {
+    const aspect = window.innerWidth / window.innerHeight;
+
+    if (aspect >= 1) {
+        if (fittedForPortrait) {
+            camera.position.set(0, 2, CONFIG.camera.z);
+            controls?.update();
+            fittedForPortrait = false;
+        }
+        return;
+    }
+
+    const halfFov = (camera.fov * Math.PI) / 360;
+    const tanHalf = Math.tan(halfFov);
+
+    // 树高 24，顶部还有一颗星；留一点余量
+    const halfHeight = CONFIG.particles.treeHeight / 2 + 2.5;
+    // 横向：树半径 8，装饰物会稍微探出来一点
+    const halfWidth = CONFIG.particles.treeRadius + 1.0;
+
+    const distForHeight = halfHeight / tanHalf;
+    const distForWidth = halfWidth / (tanHalf * aspect);
+    // 1.18 的余量：竖屏底部要留给操作栏，顶部要留给标题，
+    // 树再瘦一点才不至于顶着界面。
+    const distance = Math.min(
+        CONFIG.camera.maxDistance,
+        Math.max(distForHeight, distForWidth) * 1.18
+    );
+
+    camera.position.set(0, 2, distance);
+    camera.updateProjectionMatrix();
+    controls?.update();
+    fittedForPortrait = true;
 }
 
 function setupEnvironment() {
@@ -122,4 +171,5 @@ function onResize() {
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
     composer.setSize(window.innerWidth, window.innerHeight);
+    fitCamera();
 }

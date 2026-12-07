@@ -1,0 +1,225 @@
+/* ================================================================
+   移动端竖屏版样式
+   在 style.css 之后加载，覆盖桌面版的布局。
+   设计前提：单手握持、竖屏、拇指够得着、屏幕常亮时不晃。
+   ================================================================ */
+
+body.mobile {
+    overflow: hidden;
+    touch-action: none;          /* 手势全部交给画布，别让页面抢 */
+    overscroll-behavior: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body.mobile #canvas-container {
+    position: fixed;
+    inset: 0;
+}
+
+/* ---------------- 顶部标题与状态 ---------------- */
+
+#mobile-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    padding: calc(env(safe-area-inset-top, 0px) + 14px) 18px 10px;
+    text-align: center;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgba(5, 13, 26, 0.85), rgba(5, 13, 26, 0));
+}
+
+#mobile-header h1 {
+    margin: 0;
+    font-family: 'Cinzel', 'Times New Roman', serif;
+    font-size: clamp(20px, 6.2vw, 30px);
+    font-weight: 400;
+    letter-spacing: 4px;
+    color: #f4e3b0;
+    text-shadow: 0 0 18px rgba(212, 175, 55, 0.55);
+}
+
+#mobile-header #status-info {
+    position: static;           /* 覆盖桌面版定位在预览框里的规则 */
+    display: inline-block;
+    margin: 6px 0 0;
+    padding: 3px 12px;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    color: rgba(212, 175, 55, 0.85);
+    background: rgba(10, 16, 28, 0.6);
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    border-radius: 999px;
+    backdrop-filter: blur(6px);
+}
+
+/* ---------------- 摄像头预览 ---------------- */
+
+/* 移动版没有 #ui-layer，状态行已经挪到顶部，这里预览框缩到右上角 */
+body.mobile #webcam-wrapper {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 76px);
+    right: 14px;
+    bottom: auto;
+    left: auto;
+    width: 104px;
+    height: 78px;
+    border-radius: 8px;
+    z-index: 40;
+    display: none;               /* 默认隐藏，开了手势才显示 */
+}
+
+body.mobile.gesture-on #webcam-wrapper {
+    display: block;
+}
+
+/* ---------------- 底部操作栏 ---------------- */
+
+#mobile-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    padding: 8px 10px calc(env(safe-area-inset-bottom, 0px) + 10px);
+    background: linear-gradient(to top, rgba(5, 13, 26, 0.94), rgba(5, 13, 26, 0.62) 70%, rgba(5, 13, 26, 0));
+    backdrop-filter: blur(8px);
+}
+
+#mobile-bar button {
+    appearance: none;
+    -webkit-appearance: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 52px;           /* 触控目标不小于 52px，拇指按得准 */
+    padding: 6px 2px;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: 12px;
+    background: rgba(20, 20, 20, 0.55);
+    color: #d4af37;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.25s ease, opacity 0.25s ease;
+}
+
+#mobile-bar button:active {
+    transform: scale(0.93);
+    background: rgba(212, 175, 55, 0.28);
+}
+
+#mobile-bar .ico {
+    font-size: 19px;
+    line-height: 1;
+}
+
+#mobile-bar .lbl {
+    font-size: 10px;
+    letter-spacing: 0.5px;
+    opacity: 0.85;
+}
+
+#mobile-bar button.is-off {
+    opacity: 0.35;
+}
+
+#mobile-bar button.is-off .ico {
+    text-decoration: line-through;
+}
+
+/* ---------------- 操作提示 ---------------- */
+
+#mobile-hint {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 128px);
+    z-index: 45;
+    margin: 0;
+    padding: 0 20px;
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    color: rgba(212, 175, 55, 0.6);
+    pointer-events: none;
+    transition: opacity 0.8s ease;
+}
+
+#mobile-hint.faded {
+    opacity: 0;
+}
+
+/* ---------------- 引导卡片 ---------------- */
+
+body.mobile .onboarding-card {
+    max-width: 360px;
+    padding: 22px 18px;
+}
+
+body.mobile .onboarding-card h2 {
+    font-size: 19px;
+}
+
+body.mobile .gesture-list {
+    text-align: left;
+}
+
+body.mobile .gesture-list li {
+    margin-bottom: 10px;
+    font-size: 12px;
+}
+
+body.mobile .onboarding-note {
+    font-size: 11px;
+}
+
+body.mobile .onboarding-start {
+    min-width: 140px;
+    padding: 12px 22px;
+}
+
+/* ---------------- 演示模式：把手机界面也一起藏掉 ---------------- */
+
+body.mobile.ui-hidden-all #mobile-header,
+body.mobile.ui-hidden-all #mobile-bar,
+body.mobile.ui-hidden-all #mobile-hint {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+    transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+}
+
+/* ---------------- 横屏时给个提示 ---------------- */
+
+@media (orientation: landscape) and (max-height: 460px) {
+    #mobile-header h1 {
+        font-size: 18px;
+    }
+
+    #mobile-bar button {
+        min-height: 42px;
+    }
+
+    #mobile-bar .lbl {
+        display: none;
+    }
+
+    #mobile-hint {
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 62px);
+    }
+}
+
+/* ---------------- 加载遮罩 ---------------- */
+
+body.mobile .loader-text {
+    font-size: 12px;
+    letter-spacing: 3px;
+}

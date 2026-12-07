@@ -32,18 +32,26 @@ let consecutiveErrors = 0;
 /** @returns {Promise<boolean>} 手势是否成功启用 */
 export async function initGestures() {
     video = document.getElementById('webcam');
-
-    try {
-        const vision = await FilesetResolver.forVisionTasks(WASM_PATH);
-        handLandmarker = await HandLandmarker.createFromOptions(vision, {
-            baseOptions: { modelAssetPath: MODEL_PATH, delegate: 'GPU' },
-            runningMode: 'VIDEO',
-            numHands: 1,
-        });
-    } catch (err) {
-        console.warn('[tree] 手势模型加载失败，仅鼠标模式可用', err);
-        disableWebcamUI('手势模型加载失败 · 鼠标仍可操作');
+    if (!video) {
+        disableWebcamUI('缺少摄像头预览元素 · 鼠标仍可操作');
         return false;
+    }
+
+    // 重复调用（比如移动端反复开关手势）时复用已有的 landmarker，
+    // 不重新下载模型也不重新建图 —— 一次要好几秒，没有理由再来一遍。
+    if (!handLandmarker) {
+        try {
+            const vision = await FilesetResolver.forVisionTasks(WASM_PATH);
+            handLandmarker = await HandLandmarker.createFromOptions(vision, {
+                baseOptions: { modelAssetPath: MODEL_PATH, delegate: 'GPU' },
+                runningMode: 'VIDEO',
+                numHands: 1,
+            });
+        } catch (err) {
+            console.warn('[tree] 手势模型加载失败，仅鼠标模式可用', err);
+            disableWebcamUI('手势模型加载失败 · 鼠标仍可操作');
+            return false;
+        }
     }
 
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -53,7 +61,16 @@ export async function initGestures() {
 
     try {
         const stream = await navigator.mediaDevices.getUserMedia({
-            video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } },
+            video: {
+                width: { ideal: 640 },
+                height: { ideal: 480 },
+                frameRate: { ideal: 30 },
+                // 手机上用前置摄像头：用户面对屏幕挥手才顺手。
+                // 桌面端留空，取系统默认（一般是外接摄像头）。
+                ...(CONFIG.gestures.facingMode
+                    ? { facingMode: CONFIG.gestures.facingMode }
+                    : {}),
+            },
         });
         video.srcObject = stream;
         video.addEventListener('loadeddata', predictWebcam, { once: true });

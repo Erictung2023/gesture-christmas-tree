@@ -33,17 +33,12 @@ jobs:
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          # 显式列出要发布的目录：'.' 会把 checkout 出来的 .git 也一起打包，
-          # 徒增产物体积。vendor/ 是本地化后的依赖（three / mediapipe / wasm /
-          # 手势模型 / 字体），必须一起发布，否则渲染和手势识别都会失效。
-          path: |
-            index.html
-            .nojekyll
-            css
-            js
-            assets
-            images
-            vendor
+          # path 只能是「一个目录」，不是文件清单 —— 这个 action 内部是
+          # tar --directory "$INPUT_PATH"，传多行列表会被当成一个叫
+          # "index.html\ncss\njs" 的目录然后报
+          # "Cannot open: No such file or directory"。
+          # 用 '.' 即可，.git 和 .github 由 action 自己的 --exclude 排掉。
+          path: '.'
 
       - id: deployment
         uses: actions/deploy-pages@v4

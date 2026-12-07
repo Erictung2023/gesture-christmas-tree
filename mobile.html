@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <!-- viewport-fit=cover 让页面铺到刘海屏边缘，配合 CSS 里的 safe-area 做内边距 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#050d1a">
+    <title>圣诞树 · 竖屏手势版</title>
+    <meta name="description" content="竖屏手势版 3D 粒子圣诞树，带背景音乐与音效，手机上单手就能玩。">
+
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E">
+
+    <link rel="stylesheet" href="vendor/fonts/cinzel.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/mobile.css">
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "./vendor/three/three.module.js",
+            "three/addons/": "./vendor/three/addons/",
+            "@mediapipe/tasks-vision": "./vendor/mediapipe/tasks-vision.js"
+        }
+    }
+    </script>
+</head>
+<body class="mobile">
+
+    <div id="loader">
+        <div class="spinner"></div>
+        <div class="loader-text">Loading Memories</div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <!-- 顶部：标题 + 状态行 -->
+    <header id="mobile-header">
+        <h1>Merry Christmas</h1>
+        <p id="status-info">正在加载…</p>
+    </header>
+
+    <!-- 摄像头预览：默认隐藏，开了手势才显示 -->
+    <div id="webcam-wrapper">
+        <video id="webcam" autoplay playsinline muted></video>
+        <div id="debug-info">—</div>
+    </div>
+
+    <!-- 底部操作栏：拇指够得着的区域 -->
+    <nav id="mobile-bar" aria-label="操作栏">
+        <button type="button" data-action="tree" aria-label="聚成树">
+            <span class="ico">🌲</span><span class="lbl">聚成树</span>
+        </button>
+        <button type="button" data-action="scatter" aria-label="散开">
+            <span class="ico">✨</span><span class="lbl">散开</span>
+        </button>
+        <button type="button" data-action="focus" aria-label="看照片">
+            <span class="ico">🖼️</span><span class="lbl">看照片</span>
+        </button>
+        <button type="button" data-action="gesture" aria-label="手势开关">
+            <span class="ico">✋</span><span class="lbl">手势</span>
+        </button>
+        <button type="button" data-action="photos" aria-label="添加照片">
+            <span class="ico">📷</span><span class="lbl">照片</span>
+        </button>
+        <button type="button" data-action="music" aria-label="背景音乐开关" aria-pressed="true">
+            <span class="ico">♪</span><span class="lbl">音乐</span>
+        </button>
+        <button type="button" data-action="sfx" aria-label="音效开关" aria-pressed="true">
+            <span class="ico">🔔</span><span class="lbl">音效</span>
+        </button>
+        <button type="button" data-action="fullscreen" aria-label="全屏">
+            <span class="ico">⛶</span><span class="lbl">全屏</span>
+        </button>
+    </nav>
+
+    <p id="mobile-hint">单指拖动旋转 · 双指缩放 · 点画面切换形态 · 双击看照片</p>
+
+    <!-- 选照片用，藏在底下由「📷 照片」按钮触发 -->
+    <input type="file" id="file-input" multiple accept="image/*" hidden>
+    <input type="file" id="folder-input" webkitdirectory directory multiple hidden>
+
+    <!-- 首次进入的引导 -->
+    <div id="onboarding" hidden>
+        <div class="onboarding-card">
+            <h2>用手势控制这棵树</h2>
+            <ul class="gesture-list">
+                <li>
+                    <span class="gesture-emoji">✊</span>
+                    <strong>握拳</strong>
+                    <span>粒子聚合成圣诞树</span>
+                </li>
+                <li>
+                    <span class="gesture-emoji">🖐️</span>
+                    <strong>张开手掌</strong>
+                    <span>炸裂成星云，左右移动手掌转动视角</span>
+                </li>
+                <li>
+                    <span class="gesture-emoji">🤏</span>
+                    <strong>捏合手指</strong>
+                    <span>随机抓一张照片放大到眼前</span>
+                </li>
+            </ul>
+            <p class="onboarding-note">
+                先点底部的「✋ 手势」开启摄像头。<br>
+                没开摄像头也能玩：单指拖动旋转、双指缩放、点画面切换形态。
+            </p>
+            <button class="upload-btn onboarding-start" id="onboarding-close" type="button">开始</button>
+        </div>
+    </div>
+
+    <script type="module" src="js/mobile.js"></script>
+</body>
+</html>

@@ -5,6 +5,7 @@ import { STATE } from './config.js';
 import { handleImageUpload } from './photos.js';
 import { saveImage } from './capture.js';
 import { isDemoMode } from './demo.js';
+import { audio } from './audio.js';
 
 const SEEN_KEY = 'grand-luxury-tree:onboarded';
 
@@ -17,15 +18,30 @@ export function initUI() {
     debugEl = document.getElementById('debug-info');
     onboardingEl = document.getElementById('onboarding');
 
-    document.getElementById('file-input').addEventListener('change', handleImageUpload);
-    document.getElementById('folder-input').addEventListener('change', handleImageUpload);
-    document.getElementById('save-btn').addEventListener('click', onSave);
-    document.getElementById('help-btn').addEventListener('click', () => toggleOnboarding(true));
-    document.getElementById('onboarding-close').addEventListener('click', () => toggleOnboarding(false));
+    // 桌面版和移动版共用这个模块，但两边的界面元素不一样。
+    // 全部走可选链：元素不存在就跳过绑定，不能因此让整个应用起不来。
+    on('file-input', 'change', handleImageUpload);
+    on('folder-input', 'change', handleImageUpload);
+    on('save-btn', 'click', onSave);
+    on('help-btn', 'click', () => {
+        audio.sfx('click');
+        toggleOnboarding(true);
+    });
+    on('onboarding-close', 'click', () => {
+        audio.sfx('click');
+        toggleOnboarding(false);
+    });
+
+    initSoundToggles();
 
     window.addEventListener('keydown', onKeyDown);
 
     if (!isDemoMode() && !hasSeenOnboarding()) toggleOnboarding(true);
+}
+
+/** 绑定一个可选元素的事件：元素不存在就什么都不做。 */
+function on(id, event, handler) {
+    document.getElementById(id)?.addEventListener(event, handler);
 }
 
 /* ---------- 首次引导 ---------- */
@@ -51,6 +67,40 @@ function toggleOnboarding(show) {
     }
 }
 
+/* ---------- 音乐 / 音效开关 ---------- */
+
+/**
+ * 两个开关分别控制背景音乐和音效。
+ *
+ * 关掉音乐时是把 musicBus 的音量淡到 0，而不是停掉调度器 ——
+ * 调度器停了再开会有一个明显的时间差，重新排一遍当前小节才接得上。
+ */
+function initSoundToggles() {
+    const musicBtn = document.getElementById('music-btn');
+    const sfxBtn = document.getElementById('sfx-btn');
+
+    if (musicBtn) {
+        musicBtn.addEventListener('click', async () => {
+            await audio.init();
+            const on = !audio.musicOn;
+            audio.setMusicEnabled(on);
+            musicBtn.classList.toggle('is-off', !on);
+            musicBtn.setAttribute('aria-pressed', String(on));
+            if (on) audio.sfx('toggle');
+        });
+    }
+
+    if (sfxBtn) {
+        sfxBtn.addEventListener('click', async () => {
+            await audio.init();
+            const on = !audio.sfxOn;
+            audio.setSfxEnabled(on);
+            sfxBtn.classList.toggle('is-off', !on);
+            sfxBtn.setAttribute('aria-pressed', String(on));
+            if (on) audio.sfx('toggle');
+        });
+    }
+}
 /* ---------- 保存图片 ---------- */
 
 async function onSave(e) {
@@ -62,9 +112,11 @@ async function onSave(e) {
     try {
         const ok = await saveImage();
         btn.textContent = ok ? 'Saved' : 'Failed';
+        audio.sfx(ok ? 'save' : 'error');
     } catch (err) {
         console.error('[tree] 保存图片失败', err);
         btn.textContent = 'Failed';
+        audio.sfx('error');
     }
 
     setTimeout(() => {

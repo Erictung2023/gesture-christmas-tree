@@ -126,6 +126,19 @@ h1 {
     box-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
 }
 
+/* 声音开关：只放图标，比文字按钮省地方 */
+.icon-btn {
+    min-width: 44px;
+    padding: 8px 12px;
+    font-size: 14px;
+    line-height: 1;
+}
+
+.icon-btn.is-off {
+    opacity: 0.35;
+    text-decoration: line-through;
+}
+
 .hint-text {
     color: rgba(212, 175, 55, 0.5);
     font-size: 9px;
